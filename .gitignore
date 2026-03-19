@@ -1,0 +1,22 @@
+# Node (if action uses JS wrapper)
+node_modules/
+dist/
+lib/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+*.env
+
+# Secrets
+*.pem
+*.key
+
+# Editor
+.idea/
+.vscode/
+*.swp
