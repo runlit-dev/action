@@ -1,0 +1,41 @@
+name: "runlit eval"
+description: "Eval AI-generated code for hallucinated APIs, intent mismatches, and compliance violations"
+author: "runlit"
+
+branding:
+  icon: "check-circle"
+  color: "orange"
+
+inputs:
+  token:
+    description: "runlit API token (get from runlit.dev/dashboard)"
+    required: true
+  threshold:
+    description: "Minimum eval score to pass (0-100). Default: 80"
+    required: false
+    default: "80"
+  block_on_fail:
+    description: "Fail the workflow if eval score is below threshold"
+    required: false
+    default: "true"
+  compliance_packs:
+    description: "Comma-separated compliance packs to enable (e.g. pci-dss,hipaa)"
+    required: false
+    default: ""
+
+outputs:
+  score:
+    description: "Eval score (0-100)"
+  cleared:
+    description: "Whether the eval passed (true/false)"
+  eval_id:
+    description: "UUIDv7 eval ID for audit trail"
+
+runs:
+  using: "docker"
+  image: "docker://ghcr.io/runlit/action:latest"
+  env:
+    RUNLIT_TOKEN: ${{ inputs.token }}
+    RUNLIT_THRESHOLD: ${{ inputs.threshold }}
+    RUNLIT_BLOCK_ON_FAIL: ${{ inputs.block_on_fail }}
+    RUNLIT_COMPLIANCE_PACKS: ${{ inputs.compliance_packs }}
