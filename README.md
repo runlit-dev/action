@@ -24,9 +24,9 @@ jobs:
         uses: runlit-dev/action@v1
         with:
           api-key: ${{ secrets.RUNLIT_API_KEY }}
-          # Optional: override thresholds
-          block-threshold: 50
-          warn-threshold: 70
+          # Optional overrides:
+          # block-threshold: "50"   # fail if score < 50 (default)
+          # warn-threshold: "70"    # warning annotation if score < 70 (default)
 ```
 
 ## Inputs
@@ -36,7 +36,7 @@ jobs:
 | `api-key` | ✅ | — | runlit API key (store in GitHub Secrets) |
 | `block-threshold` | | `50` | Score below which the action fails |
 | `warn-threshold` | | `70` | Score below which a warning annotation is added |
-| `signals` | | `hallucination,intent,security` | Comma-separated list of signals to run |
+| `api-url` | | `https://api.runlit.dev` | Override for self-hosted deployments |
 
 ## Outputs
 
@@ -48,10 +48,12 @@ jobs:
 
 ## How it works
 
-1. Action calls the runlit CLI with PR number + API key
-2. CLI sends the PR diff to `api.runlit.dev/v1/eval`
-3. Score is posted as a PR comment by the API server
-4. Action exits with code `1` if grade is `BLOCK` (fails the check)
+1. Action installs the runlit CLI via `go install github.com/runlit-dev/cli@latest`
+2. CLI fetches the PR diff from GitHub (using `GITHUB_TOKEN`, automatically available in Actions)
+3. Diff is sent to `api.runlit.dev/v1/eval` with your API key
+4. Score and grade are posted as a PR comment by the API server
+5. Action exits with code `1` if grade is `BLOCK` (fails the check)
+6. Job summary is written with the full signal breakdown
 
 ## GitHub App vs Action
 
