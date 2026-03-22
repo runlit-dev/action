@@ -1,5 +1,5 @@
 name: "runlit eval"
-description: "Evaluate AI-generated code for hallucinated APIs, intent drift, and security issues"
+description: "Evaluate AI-generated code for hallucinated APIs, intent drift, security issues, and compliance violations"
 author: "runlit"
 
 branding:
@@ -59,6 +59,7 @@ runs:
           --pr "${{ github.event.pull_request.number }}" \
           --repo "${{ github.repository }}" \
           --format json \
+          --verbose \
           --api-url "${{ inputs.api-url }}" \
           2>/dev/null)
         exit_code=$?
@@ -87,8 +88,9 @@ runs:
         | Hallucination | $(echo "$result" | jq -r '(.hallucination.score * 100 | round)') |
         | Intent | $(echo "$result" | jq -r '(.intent.score * 100 | round)') |
         | Security | $(echo "$result" | jq -r '(.security.score * 100 | round)') |
+        | Compliance | $(echo "$result" | jq -r '(.compliance.score * 100 | round)') |
 
-        Eval ID: \`$eval_id\`
+        [View eval in dashboard](https://app.runlit.dev/evals/$eval_id) · Eval ID: \`$eval_id\`
         EOF
 
         # Warn annotation

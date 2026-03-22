@@ -2,7 +2,7 @@
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-Evaluate AI-generated code in your CI pipeline. Wraps the runlit CLI as a GitHub Action.
+Evaluate AI-generated code in your CI pipeline. Catches hallucinated APIs, security issues, compliance violations, and intent drift. Wraps the runlit CLI as a GitHub Action.
 
 ## Usage
 
@@ -51,13 +51,15 @@ jobs:
 1. Action installs the runlit CLI via `go install github.com/runlit-dev/cli@latest`
 2. CLI fetches the PR diff from GitHub (using `GITHUB_TOKEN`, automatically available in Actions)
 3. Diff is sent to `api.runlit.dev/v1/eval` with your API key
-4. Score and grade are posted as a PR comment by the API server
-5. Action exits with code `1` if grade is `BLOCK` (fails the check)
-6. Job summary is written with the full signal breakdown
+4. All 4 signals are scored: hallucination, intent, security, and compliance
+5. Job summary is written with the full signal breakdown and a [dashboard link](https://app.runlit.dev)
+6. Action exits with code `1` if grade is `BLOCK` (fails the check)
+
+> **Note:** The Action does not post PR comments — thats the GitHub App's job. The Action gives you CI-level control and a rich job summary.
 
 ## GitHub App vs Action
 
-The **GitHub App** (install at `github.com/apps/runlit`) is the recommended approach — zero config, works automatically on every PR. The Action is for teams that need CI-level control over when evals run or want to integrate the score into custom workflows.
+The **GitHub App** (install at `github.com/apps/runlit`) is the recommended approach — zero config, works automatically on every PR, posts PR comments with findings, and can block merges. The Action is for teams that need CI-level control over when evals run, want to gate merges via required status checks, or integrate the score into custom workflows.
 
 ## License
 
